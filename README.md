@@ -12,6 +12,28 @@ python3 -B tests.py
 
 ## 生信业务
 
+### 交付前复核
+
+从 [交付前复核总入口](skills/bio-delivery-review/SKILL.md) 开始。检查器只读取指定副本，不启动分析、修改文档或外发。完整调用需要保留相邻的技能目录。若只有一份 Word，也可以直接运行；没有对应材料的检查会标记为缺证据。
+
+```sh
+# 终稿。自动识别目录中唯一的 Word 报告，以及标准图件和脚本目录
+python3 -B skills/bio-delivery-review/scripts/check.py /path/to/bundle --stage final --format markdown
+
+# 返修。清单指定原稿、返修稿、待核数字与底表等文件
+python3 -B skills/bio-delivery-review/scripts/check.py /path/to/bundle --stage revision --config review.json
+```
+
+| 需要判断什么 | 入口 |
+|---|---|
+| 已批准的方案有没有漏项，是否拿错文件版本 | [交付清单和十项检查](skills/bio-delivery-review/references/checks.md) |
+| 原批注是否保留、是否有回复，终稿是否残留修订 | [Word 返修复核](skills/bio-revision-review/SKILL.md) |
+| PNG 和 PDF 是否成对，Word 正文有没有使用预期图片 | [图件复核](skills/bio-figure-review/SKILL.md) |
+| 受试者是否重复计入、跨训练验证队列或交叉验证折 | [样本与验证设计复核](skills/bio-design-review/SKILL.md) |
+| 报告和底表中的正负号、比例、显著性不等式以及舍入是否一致 | [报告数字复核](skills/bio-claim-review/SKILL.md) |
+
+另外五项 [已有检查工具](#核对分析与报告) 同时参与。清单可以从 [示例](skills/bio-delivery-review/examples/review.json) 开始，按实际方案填写。明确冲突、人工待核和缺少依据分别呈现。请结合 [人工复核清单](skills/bio-delivery-review/references/manual.md) 查原始材料。即使所有机械项都未见异常，也不会自动批准交付。
+
 从[生信工作流程](skills/bio-workflow/SKILL.md)进入。先核实任务范围、可用输入和独立统计单位，再按需调用工具。任务分配器只给建议，不自动运行分析。
 
 ### 执行分析

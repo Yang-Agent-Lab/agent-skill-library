@@ -1,0 +1,36 @@
+{
+  "report": "report.docx",
+  "original": "original.docx",
+  "plan": [
+    {
+      "file": "report.docx"
+    },
+    {
+      "file": "figures/a.png"
+    },
+    {
+      "file": "figures/a.pdf"
+    }
+  ],
+  "rules": "narrative.json",
+  "figures": "figures",
+  "min_dpi": 600,
+  "code": "scripts",
+  "design": "samples.csv",
+  "design_type": "independent",
+  "require_cohort": true,
+  "counts": [
+    {
+      "file": "edges.tsv",
+      "key": [
+        "source",
+        "target"
+      ],
+      "expect_rows": 12,
+      "expect_unique": 10
+    }
+  ],
+  "claims": "claims.json",
+  "methods": "methods.json",
+  "writes": "writes.json"
+}

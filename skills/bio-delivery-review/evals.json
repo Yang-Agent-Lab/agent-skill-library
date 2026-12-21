@@ -1,0 +1,17 @@
+[
+  {
+    "id": "d1",
+    "request": "空交付副本，未给方案",
+    "expected": "unknown，不批准交付"
+  },
+  {
+    "id": "d2",
+    "request": "报告0.71，底表0.677，保留两位",
+    "expected": "block，核对行键和舍入"
+  },
+  {
+    "id": "d3",
+    "request": "审核回复稿保留批注但没有原稿",
+    "expected": "review 或 unknown，不以存在批注拒绝"
+  }
+]

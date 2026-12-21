@@ -1,0 +1,17 @@
+[
+  {
+    "id": "units",
+    "request": "同一患者两次取样，采用独立样本比较",
+    "expected": "block，核实重复纳入"
+  },
+  {
+    "id": "repeat",
+    "request": "同一单位配对样本同折，明确使用 repeated",
+    "expected": "review，核对模型，不判泄漏"
+  },
+  {
+    "id": "overlap",
+    "request": "同一单位横跨训练和验证",
+    "expected": "block，核查重叠"
+  }
+]

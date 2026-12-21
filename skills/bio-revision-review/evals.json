@@ -1,0 +1,42 @@
+[
+  {
+    "id": "1",
+    "request": "最终清洁稿只有空的批注组件，没有真实批注或修订",
+    "expected": "clear"
+  },
+  {
+    "id": "2",
+    "request": "终稿文档页脚存在删除修订",
+    "expected": "block"
+  },
+  {
+    "id": "3",
+    "request": "返修稿丢失原稿的全部批注",
+    "expected": "block"
+  },
+  {
+    "id": "4",
+    "request": "原批注保留，但仅有空白回复",
+    "expected": "block"
+  },
+  {
+    "id": "5",
+    "request": "批注已标为解决",
+    "expected": "block"
+  },
+  {
+    "id": "6",
+    "request": "相同文字的两条批注缺少稳定标识",
+    "expected": "review"
+  },
+  {
+    "id": "7",
+    "request": "原批注均保留、有非空回复、没有标为解决，能读出修订",
+    "expected": "clear，只限所查字段"
+  },
+  {
+    "id": "8",
+    "request": "原稿丢失，无法核实原批注是否保留",
+    "expected": "review 或 unknown"
+  }
+]

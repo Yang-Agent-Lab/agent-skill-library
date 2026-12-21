@@ -1,0 +1,17 @@
+[
+  {
+    "id": "rounding",
+    "request": "报告值为0.124，表内0.1235，四舍五入至三位",
+    "expected": "clear"
+  },
+  {
+    "id": "sign",
+    "request": "报告负数，源表同一行正数",
+    "expected": "block"
+  },
+  {
+    "id": "many",
+    "request": "两个队列都含同样的定位文字",
+    "expected": "review"
+  }
+]

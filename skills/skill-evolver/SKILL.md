@@ -9,6 +9,8 @@ description: 统一查找和组合本库的专业技能。用于沉淀可复用�
 
 ## 使用
 
+涉及生信交付质量时，优先读 [交付前复核](../bio-delivery-review/SKILL.md)。检查工具的优化目标包括漏报、误报、定位准确性和未知状态保留。评估时应放入正确稿、故意引入单个错误的副本以及证据缺失的反例。不得以降低检查标准换取通过率。
+
 业务清单见库根目录的 businesses.json。生信任务先读同级 bio-workflow/SKILL.md，选择本次需要的步骤。代码、报告和数据表检查分别使用 bio-code-review、bio-report-review 和 bio-count-audit。对不属于已有业务的请求仅列出可用通用工具，不套用生信标准。
 
 1. 要核对报告与实际筛选方法，选择 `method-alignment`。分别提取两边的规则和参数，缺失的字段保留未知。

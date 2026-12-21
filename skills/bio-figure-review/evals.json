@@ -1,0 +1,47 @@
+[
+  {
+    "id": "1",
+    "request": "目录内没有可识别图件",
+    "expected": "unknown"
+  },
+  {
+    "id": "2",
+    "request": "同名 PNG 缺少 PDF",
+    "expected": "block"
+  },
+  {
+    "id": "3",
+    "request": "PNG 文件损坏",
+    "expected": "block"
+  },
+  {
+    "id": "4",
+    "request": "要求最低 600 DPI，文件标为 300 DPI",
+    "expected": "block"
+  },
+  {
+    "id": "5",
+    "request": "源图与 Word 正文引用的图字节相同，另有流程图",
+    "expected": "review，标注额外图的出现序号"
+  },
+  {
+    "id": "9",
+    "request": "报告在两处使用同一个图片关系编号",
+    "expected": "review，两处引用分别计数"
+  },
+  {
+    "id": "6",
+    "request": "Word 图经过压缩，无法逐字节匹配",
+    "expected": "review，不能直接判为错图"
+  },
+  {
+    "id": "7",
+    "request": "只有未使用的嵌入资源与源图相同",
+    "expected": "review"
+  },
+  {
+    "id": "8",
+    "request": "文件夹下的图件链接指向目录外",
+    "expected": "block"
+  }
+]

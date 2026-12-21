@@ -56,9 +56,9 @@ CONTEXT = {
 
 def route(text, rules):
     text = positive_intent(text)
-    if re.search(r"合同|报销单|发票|求职信|请假条|翻译|译成|英文怎么说", text) and not re.search(
-        r"生信|基因|组学|单细胞", text
-    ):
+    if re.search(
+        r"合同|报销单|发票|求职信|请假条|翻译|译成|英文怎么说", text
+    ) and not re.search(r"生信|基因|组学|单细胞", text):
         return []
     # Disambiguate input scale, software dependencies and citations of temp paths.
     text = re.sub(r"原始计数|计数矩阵", "原始读数", text)
@@ -82,10 +82,18 @@ def route(text, rules):
     # Compute additional signals per clause. Incidental nouns like "组别颜色"
     # must not send a formatting-only request to a sample analysis.
     for clause in re.split(r"[，。；;、\n]", text):
-        hints = {key for key, regex in CONTEXT.items() if re.search(regex, clause, re.I)}
-        if "figure" in hints and not re.search(r"配对|统计单位|重复取样|表达尺度|分错组", clause):
+        hints = {
+            key for key, regex in CONTEXT.items() if re.search(regex, clause, re.I)
+        }
+        if "figure" in hints and not re.search(
+            r"配对|统计单位|重复取样|表达尺度|分错组", clause
+        ):
             hints.discard("sample")
-        if "report" in hints and re.search(r"这句|这段",clause) and not re.search(r"写|文|改|表述|表达|描述|措辞|结果",clause):
+        if (
+            "report" in hints
+            and re.search(r"这句|这段", clause)
+            and not re.search(r"写|文|改|表述|表达|描述|措辞|结果", clause)
+        ):
             hints.discard("report")
         stages.update(hints)
     if (
@@ -109,9 +117,38 @@ def route(text, rules):
     return sorted(stages)
 
 
+def review_request(text):
+    return bool(
+        re.search(
+            r"交付前|送审前|质检|(?<![a-z])review(?![a-z])|复核|复查|核对|核查|检查|审核|验收|返修|查错|查漏|审稿|对账|抽查|是否一致|过一遍",
+            text,
+            re.I,
+        )
+    )
+
+
 def review_tools(text, stages):
     """Retrieve existing review tools independently of execution suggestions."""
     tools = []
+    text = positive_intent(text)
+    if (
+        "delivery" in stages
+        or re.search(
+            r"交付前|送审前|全套|全流程|整套|整体质检|质量检查|生信项目|老师.{0,6}审核",
+            text,
+        )
+    ) and review_request(text):
+        tools.append("bio-delivery-review")
+    if re.search(r"批注|修订|回复|返修稿|清洁稿|清洁版", text):
+        tools.append("bio-revision-review")
+    if "figure" in stages or re.search(r"图件|图表|[Dd][Pp][Ii]|嵌图|缺图|配图", text):
+        tools.append("bio-figure-review")
+    if ("sample" in stages and review_request(text)) or re.search(
+        r"泄漏|重叠患者|独立单位|重复采样|重复测量|交叉验证折", text
+    ):
+        tools.append("bio-design-review")
+    if re.search(r"底表|原表|对账|数值|数字|舍入|四舍五入|抄错", text):
+        tools.append("bio-claim-review")
     if "count" in stages:
         tools.append("bio-count-audit")
     if "report" in stages:
@@ -124,11 +161,15 @@ def review_tools(text, stages):
         r"对照|一致|对得上|相符|报告|代码|实际|对不上", text
     ):
         tools.append("method-alignment")
+    if not tools and re.search(r"(?<![a-z])review(?![a-z])", text, re.I):
+        tools.append("bio-delivery-review")
     return tools
 
 
 def execution_tools(text):
     """Suggest compatible tools only. Never initiate an analysis."""
+    if review_request(text):
+        return []
     rules = {
         "bio-sample-align": r"样本对齐|分组表|样本顺序|列错位|样本映射",
         "bio-bulk-de": r"差异表达|差异分析|limma|deseq2",
@@ -158,13 +199,14 @@ if __name__ == "__main__":
         raise SystemExit("usage: route.py TASK")
     result = route(sys.argv[1], parse(ENTRY.read_text(encoding="utf-8")))
     tools = execution_tools(sys.argv[1])
+    checks = review_tools(sys.argv[1], result)
     print(
         json.dumps(
             {
                 "steps": result,
                 "suggestions": tools,
-                "checks": review_tools(sys.argv[1], result),
-                "needs_review": not (result or tools),
+                "checks": checks,
+                "needs_review": not (result or tools or checks),
             }
         )
     )

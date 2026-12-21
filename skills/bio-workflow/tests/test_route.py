@@ -28,6 +28,19 @@ class RoutingTest(unittest.TestCase):
         )
         self.assertEqual(execution_tools("只读核对差异分析"), [])
 
+    def test_general_review_requests(self):
+        for request in (
+            "帮我review一下",
+            "老师要审核了，帮我把生信项目过一遍",
+            "交付前检查差异分析",
+        ):
+            self.assertEqual(execution_tools(request), [])
+            self.assertEqual(
+                review_tools(request, route(request, self.rules))[0],
+                "bio-delivery-review",
+            )
+        self.assertNotIn("bio-delivery-review", review_tools("preview", []))
+
     def test_outside(self):
         self.assertEqual(route("帮忙整理出差发票", self.rules), [])
 
@@ -48,6 +61,16 @@ class RoutingTest(unittest.TestCase):
         self.assertIn("output-conflicts", review_tools("脚本重名覆盖", ["code"]))
 
     def test_boundaries(self):
+        for request, skill in [
+            ("交付前质量检查，核对差异表达", "bio-delivery-review"),
+            ("返修稿批注是否逐条回复", "bio-revision-review"),
+            ("检查图件和原图匹配", "bio-figure-review"),
+            ("复核验证集是否存在泄漏", "bio-design-review"),
+            ("报告 AUC 与底表是否一致", "bio-claim-review"),
+        ]:
+            with self.subTest(request=request):
+                self.assertEqual(execution_tools(request), [])
+                self.assertIn(skill, review_tools(request, route(request, self.rules)))
         self.assertEqual(execution_tools("单细胞差异分析"), [])
         self.assertEqual(execution_tools("比较配对样本差异表达"), [])
         self.assertEqual(execution_tools("时间依赖Cox回归"), [])
