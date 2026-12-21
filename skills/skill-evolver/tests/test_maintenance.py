@@ -16,10 +16,22 @@ class TestMaintenance(unittest.TestCase):
             {"request": "审阅版面设计", "expected": []},
             {"request": "检查压缩包", "expected": ["delivery"]},
         ]
-        rules = optimize.refine(
-            {"delivery": ["交付"]}, {"delivery": ["审阅版", "压缩包"]}, examples
-        )
+        # Isolate the term proposer. Built-in routing already knows these phrases.
+        with patch.dict("route.CONTEXT", {}, clear=True):
+            rules = optimize.refine(
+                {"delivery": ["交付"]}, {"delivery": ["审阅版", "压缩包"]}, examples
+            )
         self.assertEqual(rules["delivery"], ["交付", "压缩包"])
+
+    def test_known_terms_are_not_relearned(self):
+        rows = [
+            {"request": "请输出审阅版", "expected": ["delivery"]},
+            {"request": "审阅版面设计", "expected": []},
+            {"request": "检查压缩包", "expected": ["delivery"]},
+        ]
+        self.assertTrue(all(optimize.score({"delivery":["交付"]}, x) for x in rows))
+        self.assertEqual(optimize.refine({"delivery":["交付"]},
+            {"delivery":["审阅版", "压缩包"]}, rows), {"delivery":["交付"]})
 
     def test_recall_dedup_private(self):
         example = subprocess.CompletedProcess(

@@ -214,6 +214,19 @@ def main():
             finally:
                 lock.close()
                 (STATE / "writer.lock").unlink()
+        if (Path(__file__).resolve().parent / "lab.py").is_file():
+            import lab
+
+            # Reload the inventory after promotion/rollback. Preserve the real
+            # publication status if an unrelated lab entry is malformed.
+            try:
+                result["lab_registered"] = (
+                    args.name in lab.scan()["items"]
+                    if args.action == "rollback"
+                    else result["skill"] in lab.scan()["items"]
+                )
+            except (ValueError, OSError, KeyError):
+                result["lab_registered"] = False
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

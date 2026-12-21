@@ -3,7 +3,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from route import ENTRY, parse, route, execution_tools
+from route import ENTRY, parse, route, execution_tools, review_tools
 
 
 class RoutingTest(unittest.TestCase):
@@ -30,6 +30,22 @@ class RoutingTest(unittest.TestCase):
 
     def test_outside(self):
         self.assertEqual(route("帮忙整理出差发票", self.rules), [])
+
+    def test_technical_terms_in_context(self):
+        self.assertEqual(route("原始计数做差异表达", self.rules), ["method"])
+        self.assertEqual(route("程序找不到依赖包", self.rules), ["code"])
+        self.assertEqual(route("不用的结果怎么归档", self.rules), ["delivery"])
+        self.assertEqual(route("润色合同", self.rules), [])
+        self.assertEqual(route("核对表达矩阵与样本的对应关系", self.rules), ["sample"])
+
+    def test_review_is_not_execution(self):
+        text = "只核对报告里的筛选方法和实际代码是否一致"
+        checks = review_tools(text, route(text, self.rules))
+        self.assertIn("method-alignment", checks)
+        self.assertIn("bio-code-review", checks)
+        self.assertIn("bio-report-review", checks)
+        self.assertEqual(execution_tools(text), [])
+        self.assertIn("output-conflicts", review_tools("脚本重名覆盖", ["code"]))
 
     def test_boundaries(self):
         self.assertEqual(execution_tools("单细胞差异分析"), [])

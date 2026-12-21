@@ -67,6 +67,16 @@ python3 -B tests.py
 
 ## 优化与维护
 
+### 每个技能的独立优化区
+
+运行 `python3 -B skills/skill-evolver/scripts/lab.py scan` 即可登记技能。默认放在用户目录的 `.local/share/skill-evolver/lab/`，独立于仓库。第一次发现或源版本变化时，为每份技能保留基线和独立草稿，管理器本身只登记。重复扫描不会覆盖旧草稿。随库的命令使用本地文件锁，维护时需 macOS 或 Linux。
+
+日常维护会优先选取新增及改动项，再轮转已经检查过的技能。默认每轮向宿主推荐两个专业技能，路由器另行评估。只有宿主有新旧行为对照及未用过的留出案例时才发布。未接入调度器时需手动触发。新脚本不会因为被发现就自动执行。
+
+评测要分开看。任务描述能否选对阶段、是否推荐正确工具、工具得到的结果是否正确是三项不同检查。旧错题适合复查，不可继续充当未见样例。
+
+### 运行本地优化器
+
 ```sh
 python3.12 -m venv "$HOME/.local/share/skill-evolver/runtime"
 PY="$HOME/.local/share/skill-evolver/runtime/bin/python"

@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 import library
+import lab
 import optimize
 
 TOPICS = {
@@ -111,6 +112,18 @@ def maintain(args):
     lock = day / "active.lock"
     with lock.open("x") as guard:
         try:
+            inventory = lab.scan()
+            result["lab"] = {
+                "registered": inventory["total"],
+                "added": inventory["added"],
+                "changed": inventory["changed"],
+                "skipped": inventory["skipped"],
+                "review": [
+                    {"name": n, "version": inventory["items"][n]["version"]}
+                    for n in inventory["rotation"]
+                    if n != "bio-workflow"
+                ][:2],
+            }
             result["memory"] = recall(args.bank)
             result["sources"] = result["memory"]["sources"]
             result["learned"] = [k for k, v in result["memory"]["topics"].items() if v]
@@ -179,6 +192,20 @@ def maintain(args):
                     result["applied"].clear()
                     result["reverted"].append("bio-workflow")
             result["current"] = library.digest(optimize.FLOW / "SKILL.md")
+            if args.apply:
+                post = lab.scan()
+                result["lab"]["updated"] = post["changed"]
+                workflow = post["items"].get("bio-workflow")
+                if workflow:
+                    state = {
+                        "promoted": "promoted",
+                        "rejected": "rejected",
+                        "rejected_validation": "rejected",
+                        "rolled_back": "rejected",
+                    }.get(
+                        result["status"], "needs_evidence" if not allow else "evaluated"
+                    )
+                    lab.finish("bio-workflow", workflow["version"], state)
         except Exception as error:
             result["status"] = "failed"
             result["limitations"].append(type(error).__name__)

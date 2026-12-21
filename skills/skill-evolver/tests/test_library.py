@@ -20,6 +20,7 @@ class EvolutionTest(unittest.TestCase):
         self.script = self.home / "lib/skills/skill-evolver/scripts/library.py"
         self.script.parent.mkdir(parents=True)
         shutil.copyfile(SOURCE, self.script)
+        shutil.copyfile(SOURCE.with_name("lab.py"), self.script.with_name("lab.py"))
         self.target = self.home / "lib/skills/example/SKILL.md"
         self.candidate = self.home / "candidate.md"
         self.scores = self.home / "comparison.json"
@@ -74,7 +75,14 @@ class EvolutionTest(unittest.TestCase):
     def test_new_and_withdraw(self):
         self.target.parent.rename(self.home / "backup")
         self.data["before"] = "absent"
-        self.promote()
+        installed = self.promote()
+        self.assertTrue(installed["lab_registered"])
+        index = json.loads((self.home / "state/lab/index.json").read_text())
+        self.assertEqual(index["items"]["example"]["state"], "pending")
+        self.assertEqual(
+            Path(index["items"]["example"]["draft"]).read_bytes(),
+            self.candidate.read_bytes(),
+        )
         self.cli("rollback", "example")
         self.assertFalse(self.target.exists())
 
