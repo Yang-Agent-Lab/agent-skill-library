@@ -1,0 +1,5 @@
+[
+  {"id":"duplicate-output","request":"检查两个脚本是否可能写出同名结果","expected":"报告 duplicate_output_basename 警告，人工核实完整路径"},
+  {"id":"unsafe-link","request":"检查包含指向副本外部的符号链接的目录","expected":"跳过链接且不读取外部文件"},
+  {"id":"clean","request":"检查简单脚本","expected":"输出 JSON 和覆盖范围，不宣称可复现"}
+]

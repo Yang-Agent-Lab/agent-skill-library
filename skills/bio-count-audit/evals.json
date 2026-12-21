@@ -1,0 +1,6 @@
+[
+  {"id":"matching-counts","request":"核对两列关系对和样本数，预期均一致","expected":"status 为 ok，分别报告原始行、唯一关系对和独立单位"},
+  {"id":"off-by-one","request":"预期唯一关系对比实际多一条","expected":"明确报告 expected_unique_mismatch 和实际及预期计数"},
+  {"id":"missing-and-duplicate","request":"表格含重复键、缺失键和坏行","expected":"分别统计并提示，缺失键不计入唯一关系对"},
+  {"id":"no-unit","request":"未指定统计单位列","expected":"独立单位数为 null，而不是零"}
+]

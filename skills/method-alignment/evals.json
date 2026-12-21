@@ -1,0 +1,27 @@
+[
+  {
+    "id": "1",
+    "request": "{\"report\": {\"method\": \"top-k\", \"k\": 2, \"results\": [\"a\"]}, \"executed\": {\"method\": \"relative-max\", \"threshold\": 0.5, \"results\": [\"a\"]}}",
+    "expected": "status=different; differences includes method"
+  },
+  {
+    "id": "2",
+    "request": "{\"report\": {\"method\": \"top-k\"}, \"executed\": {\"method\": \"top-k\"}}",
+    "expected": "status=unknown; missing includes report.k and executed.k"
+  },
+  {
+    "id": "3",
+    "request": "{\"report\": {\"method\": \"relative-max\", \"threshold\": 2}, \"executed\": {\"method\": \"relative-max\", \"threshold\": 2}}",
+    "expected": "status=unknown; missing includes report.threshold and executed.threshold"
+  },
+  {
+    "id": "4",
+    "request": "{\"report\": {\"method\": \"top-k\", \"k\": 2}, \"executed\": {\"method\": \"top-k\", \"k\": 2}}",
+    "expected": "status=aligned; differences=[]; missing=[]"
+  },
+  {
+    "id": "5",
+    "request": "{\"report\": {\"method\": \"top-k\", \"k\": 2}}",
+    "expected": "status=unknown"
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "bioinformatics": {
+    "entry": "bio-workflow",
+    "tools": [
+      "bio-code-review",
+      "bio-report-review",
+      "bio-count-audit",
+      "method-alignment",
+      "output-conflicts"
+    ]
+  }
+}

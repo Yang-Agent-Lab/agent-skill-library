@@ -1,0 +1,1 @@
+[{"id":"clean","request":"检查含验证章节、连续图号及完整引用的合成报告","expected":"不产生叙事或引用疑点，未覆盖内容保持未知"},{"id":"early","request":"检查验证之前出现定名短语的结果段落","expected":"报告疑似提前定名并给出段落序号"},{"id":"missing","request":"检查不存在的报告","expected":"返回 error，不泄露输入路径"}]

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "1",
+    "request": "{\"writes\": [{\"writer\": \"a\", \"cwd\": \"x\", \"path\": \"../out/a\"}, {\"writer\": \"b\", \"path\": \"out/a\"}]}",
+    "expected": "conflicts[0].path=out/a; errors=[]"
+  },
+  {
+    "id": "2",
+    "request": "{\"writes\": [{\"writer\": \"a\", \"path\": \"x\"}, {\"writer\": \"a\", \"path\": \"./x\"}]}",
+    "expected": "conflicts=[]; errors=[]"
+  },
+  {
+    "id": "3",
+    "request": "{\"writes\": [{\"writer\": \"a\", \"path\": \"../x\"}]}",
+    "expected": "conflicts=[]; errors has outside root; exit=1"
+  },
+  {
+    "id": "4",
+    "request": "{\"writes\": [{\"writer\": \"a\", \"path\": \"\"}]}",
+    "expected": "errors nonempty; exit=1"
+  },
+  {
+    "id": "5",
+    "request": "{\"writes\": [{\"writer\": \"a\"}]}",
+    "expected": "errors nonempty; exit=1"
+  }
+]
