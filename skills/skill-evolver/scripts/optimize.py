@@ -72,6 +72,31 @@ def compare(old, new, cases):
     return stats, cases_out
 
 
+def refine(rules, terms, training):
+    """Consider one phrase at a time. Reject cross-intent losses on training data."""
+    correct = [score(rules, row) for row in training]
+    for stage in sorted(terms):
+        for term in sorted(terms[stage], key=lambda x: (-len(x), x)):
+            if term in rules[stage]:
+                continue
+            evidence = [
+                row
+                for row in training
+                if stage in row["expected"]
+                and term.casefold() in row["request"].casefold()
+            ]
+            if not evidence or (len(term) < 3 and len(evidence) < 2):
+                continue
+            trial = dict(rules)
+            trial[stage] = rules[stage] + [term]
+            tested = [score(trial, row) for row in training]
+            if sum(tested) > sum(correct) and all(
+                not a or b for a, b in zip(correct, tested)
+            ):
+                rules, correct = trial, tested
+    return rules
+
+
 def run(cases_path, apply, state):
     from gepa.optimize_anything import (
         GEPAConfig,
@@ -101,11 +126,8 @@ def run(cases_path, apply, state):
 
     def propose(candidate, reflective_dataset, components_to_update, **kwargs):
         rules = json.loads(candidate["rules"])
-        for row in reflective_dataset["rules"]:
-            for stage in row["missing"]:
-                for term in terms[stage]:
-                    if term in row["query"] and term not in rules[stage]:
-                        rules[stage].append(term)
+        if any(row["missing"] for row in reflective_dataset["rules"]):
+            rules = refine(rules, terms, train)
         return {"rules": json.dumps(rules, ensure_ascii=False)}
 
     cfg = GEPAConfig(

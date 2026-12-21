@@ -79,7 +79,15 @@ def test_suite():
         timeout=120,
     )
     m = re.search(r"Ran (\d+) tests?", p.stderr)
-    return dict(passed=p.returncode == 0 and bool(m), total=int(m[1]) if m else 0)
+    skipped = re.search(r"skipped=(\d+)", p.stderr)
+    total = int(m[1]) if m else 0
+    missing = int(skipped[1]) if skipped else 0
+    return dict(
+        passed=p.returncode == 0 and total > missing,
+        total=total,
+        executed=total - missing,
+        skipped=missing,
+    )
 
 
 def maintain(args):

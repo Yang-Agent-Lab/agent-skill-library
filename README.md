@@ -1,6 +1,6 @@
 # Agent Skill Library · 通用技能库
 
-面向智能体的可复用工作流程和本地检查工具。第一批工具聚焦生信交付，支持直接用命令行运行。采用 [MIT 许可证](LICENSE)。
+面向智能体的可复用工作流程和命令行工具。当前包含生信分析执行、结果核查和技能维护。采用 [MIT 许可证](LICENSE)。
 
 ```sh
 git clone https://github.com/Yang-Agent-Lab/agent-skill-library.git
@@ -12,7 +12,40 @@ python3 -B tests.py
 
 ## 生信业务
 
-从[生信工作流程](skills/bio-workflow/SKILL.md)进入。先说任务和现有材料，例如“核对报告里按关系对去重的结果，检查两套脚本有没有覆盖同名图”。使用者按[检查清单](skills/bio-workflow/references/checklist.md)确认任务范围，再按需调用以下工具。
+从[生信工作流程](skills/bio-workflow/SKILL.md)进入。先核实任务范围、可用输入和独立统计单位，再按需调用工具。任务分配器只给建议，不自动运行分析。
+
+### 执行分析
+
+| 技能 | 适用输入 | 输出 |
+|---|---|---|
+| [表达矩阵与分组对齐](skills/bio-sample-align/SKILL.md) | 基因表达矩阵和样本信息，允许样本顺序不一致 | 对齐后的矩阵、两列分组表、完整样本表和摘要 |
+| [双组差异表达](skills/bio-bulk-de/SKILL.md) | 两组独立样本。已预处理的 log2 芯片值用 limma，原始非负整数计数用 DESeq2 | 全量差异表、校正显著且满足效应阈值的基因表 |
+| [表达与 ROC 验证](skills/bio-expression-roc/SKILL.md) | 独立的训练和验证队列、预先锁定的基因、适合比较的表达量 | 表达差异、Wilcoxon 检验、固定方向 AUC 和区间 |
+| [细胞组成](skills/bio-cell-composition/SKILL.md) | 每个细胞或细胞核的唯一标识、供体、组别和类型 | 供体内比例和组别描述统计，不做组间推断 |
+| [Cox 生存回归](skills/bio-survival-cox/SKILL.md) | 一位受试者一行，随访时间、事件和预设的数值协变量 | 风险比、置信区间、比例风险假设检验、事件数 |
+
+Python 工具只需标准库。R 工具按分支安装相应依赖，limma、DESeq2 来自 Bioconductor，pROC、survival 来自 CRAN。测试程序会标记本机缺失的可选依赖。跳过的项目需在包含对应依赖的环境中单独验证。
+
+### 从样本表到两组比较
+
+先准备 UTF-8 格式的 matrix.csv（第一列 gene）和 metadata.csv（含 sample、group）。下面示例只适用于已经完成相应预处理的芯片值，两组名称为 Control 和 Treatment。阈值仅为命令示例。以库根为工作目录，使用全新的输出位置。
+
+```sh
+set -e
+LIB="$PWD/skills"
+python3 -B "$LIB/bio-sample-align/scripts/run.py" matrix.csv metadata.csv aligned
+mkdir de-run
+(
+  cd de-run
+  Rscript --vanilla "$LIB/bio-bulk-de/scripts/run.R" ../aligned/matrix.csv ../aligned/groups.csv Control Treatment chip 0.05 0.5
+)
+```
+
+查看 de-run/results 下的两张表。外部验证用独立的新工作目录，先锁定训练集候选，再读取验证队列。不要把同一受试者的重复取样拆成独立样本。配对数据、需要校正批次的设计和复杂生存结局不适合直接套用以上示例。
+
+### 核对分析与报告
+
+按[检查清单](skills/bio-workflow/references/checklist.md)逐步核对。例如，先确认“唯一关系对”的定义，再比较报告和原表的数字。
 
 | 工具 | 输入 | 结果与限制 |
 |---|---|---|

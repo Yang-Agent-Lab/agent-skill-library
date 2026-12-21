@@ -14,6 +14,11 @@ for name in (
     "bio-code-review",
     "bio-count-audit",
     "bio-workflow",
+    "bio-sample-align",
+    "bio-bulk-de",
+    "bio-expression-roc",
+    "bio-cell-composition",
+    "bio-survival-cox",
 ):
     folder = root / name / "tests"
     if not list(folder.glob("test_*.py")):

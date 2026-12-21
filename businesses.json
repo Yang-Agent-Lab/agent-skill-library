@@ -2,6 +2,11 @@
   "bioinformatics": {
     "entry": "bio-workflow",
     "tools": [
+      "bio-sample-align",
+      "bio-bulk-de",
+      "bio-expression-roc",
+      "bio-cell-composition",
+      "bio-survival-cox",
       "bio-code-review",
       "bio-report-review",
       "bio-count-audit",

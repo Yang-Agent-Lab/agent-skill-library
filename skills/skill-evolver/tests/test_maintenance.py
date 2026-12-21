@@ -10,6 +10,17 @@ import daily, optimize
 
 
 class TestMaintenance(unittest.TestCase):
+    def test_phrase_level_regression(self):
+        examples = [
+            {"request": "请输出审阅版", "expected": ["delivery"]},
+            {"request": "审阅版面设计", "expected": []},
+            {"request": "检查压缩包", "expected": ["delivery"]},
+        ]
+        rules = optimize.refine(
+            {"delivery": ["交付"]}, {"delivery": ["审阅版", "压缩包"]}, examples
+        )
+        self.assertEqual(rules["delivery"], ["交付", "压缩包"])
+
     def test_recall_dedup_private(self):
         example = subprocess.CompletedProcess(
             [], 0, stdout="1. DoNotExport 分组\n2. DoNotExport 分组\n3. 去重\n"
